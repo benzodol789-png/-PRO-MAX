@@ -152,10 +152,10 @@
       trigger.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
       trigger.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
 
-      const deadline = ODOL.now() + timeout;
+      const deadline = Date.now() + timeout;
       (function check() {
         if (isOpen()) return resolve(true);
-        if (ODOL.now() > deadline) return resolve(false);
+        if (Date.now() > deadline) return resolve(false);
         ODOL.sleep(100).then(check);
       })();
     });

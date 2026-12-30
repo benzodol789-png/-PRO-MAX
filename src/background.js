@@ -1,4 +1,4 @@
-// ===== ตัวเช็คเวอร์ชันใหม่ =====
+// ===== งานเบื้องหลัง: เช็คเวอร์ชันใหม่ + นับเวลาให้แท็บที่ถูกซ่อน =====
 // Chrome ไม่อัปเดตส่วนขยายที่ติดตั้งจาก zip ให้เอง: ไฟล์นี้แค่บอกว่ามีของใหม่ไหม ส่วนการ
 // วางไฟล์ใหม่ทับเป็นงานของ update.bat (แจก/update.ps1) — ที่อยู่ repo ต้องตรงกันทั้งสองไฟล์
 const LATEST = "https://raw.githubusercontent.com/benzodol789-png/-PRO-MAX/main/manifest.json";
@@ -16,6 +16,8 @@ async function versionAt(url) {
 }
 
 const HANDLERS = {
+  // จังหวะของแท็บที่ถูกซ่อน (core/namespace.js) — timer ที่นี่ Chrome ไม่หน่วง
+  beat: () => new Promise((r) => setTimeout(r, 30)),
   // เวอร์ชันใหม่กว่าที่มีบน GitHub หรือ "" ถ้าใช้ตัวล่าสุดอยู่
   "check-update": async () => {
     const latest = await versionAt(LATEST);

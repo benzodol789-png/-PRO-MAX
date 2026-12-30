@@ -11,29 +11,37 @@
 
   const ODOL = (window.__ODOL = window.__ODOL || {});
 
-  // ===== เวลาที่นับเฉพาะตอนแท็บแสดงอยู่บนจอ =====
-  // เปิดหลายแท็บทำงานพร้อมกันได้ แต่แท็บที่ถูกซ่อน Chrome จะหยุดวาดหน้าและหน่วง timer
-  // ฟอร์มของ BO จึงเปิดไม่จบและตั้งระดับไม่ติด — งานจึงต้องพักรอแล้วทำต่อเองเมื่อแท็บ
-  // กลับมาแสดง (วางสองแท็บคู่กันบนจอ = แสดงทั้งคู่ ไม่มีใครพัก)
-  let hiddenSince = document.hidden ? Date.now() : 0; // 0 = แสดงอยู่
-  let hiddenTotal = 0;
+  // ===== รอเวลาโดยงานไม่หยุดแม้แท็บถูกซ่อน =====
+  // แท็บที่ถูกซ่อน (สลับไปแท็บอื่น ย่อหน้าต่าง) Chrome หยุดวาดหน้าและหน่วง timer ฟอร์มของ BO จะเปิดไม่จบ
+  // ระหว่างนั้นจึงเดินเป็นจังหวะแทน: background.js นับเวลาให้ แล้ว page/hidden-clock.js พาหน้า BO เดินตาม
+  async function beat() {
+    const late = new Promise((r) => setTimeout(r, 1000)); // เผื่ออีกฝั่งไม่ตอบ เช่นส่วนขยายเพิ่งถูกโหลดใหม่
+    const tick = (async () => chrome.runtime.sendMessage({ type: "beat" }))().catch(() => late);
+    await Promise.race([tick, late]);
+    if (document.dispatchEvent(new Event("odol-beat", { cancelable: true }))) return; // ไม่มี hidden-clock.js
+    const done = new Promise((r) => document.addEventListener("odol-beat-done", r, { once: true }));
+    await Promise.race([done, late]);
+  }
 
-  document.addEventListener("visibilitychange", () => {
-    if (hiddenSince) hiddenTotal += Date.now() - hiddenSince;
-    hiddenSince = document.hidden ? Date.now() : 0;
+  // งานที่รออยู่พร้อมกันใช้จังหวะเดียวกัน
+  let beating = null;
+  const nextBeat = () => (beating = beating || beat().finally(() => { beating = null; }));
+
+  // แท็บแสดงอยู่: รอตามปกติ แต่ตื่นทันทีที่ถูกซ่อน เพราะ timer โดนหน่วงตั้งแต่ตอนนั้น
+  const waitShown = (ms) => new Promise((resolve) => {
+    const wake = () => {
+      clearTimeout(id);
+      document.removeEventListener("visibilitychange", wake);
+      resolve();
+    };
+    const id = setTimeout(wake, ms);
+    document.addEventListener("visibilitychange", wake);
   });
 
-  // deadline ทุกตัวต้องใช้นาฬิกานี้แทน Date.now() ไม่งั้นพอกลับมาที่แท็บ ขั้นที่ค้าง
-  // อยู่จะ timeout ทันที
-  ODOL.now = () => (hiddenSince || Date.now()) - hiddenTotal;
-
   ODOL.sleep = async (ms) => {
-    const until = ODOL.now() + ms;
+    const until = Date.now() + ms;
     do {
-      await new Promise((r) => setTimeout(r, until - ODOL.now()));
-      while (document.hidden) {
-        await new Promise((r) => document.addEventListener("visibilitychange", r, { once: true }));
-      }
-    } while (ODOL.now() < until);
+      await (document.hidden ? nextBeat() : waitShown(until - Date.now()));
+    } while (Date.now() < until);
   };
 })();

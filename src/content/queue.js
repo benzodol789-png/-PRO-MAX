@@ -11,6 +11,8 @@
   // status: idle | running | done | notfound | error | stopped
   let state = { name: "", status: "idle", note: "" };
   let stopping = false; // ผู้ใช้กดหยุด — work() เห็นแล้วต้องเลิกที่จุดตรวจถัดไป
+  let wasHidden = false; // แท็บถูกซ่อนระหว่างทำเคสนี้
+  document.addEventListener("visibilitychange", () => { wasHidden = wasHidden || document.hidden; });
   const listeners = [];
 
   function setState(changes) {
@@ -24,15 +26,33 @@
 
   // ทำ 1 เคสจนจบแล้วคืน state สุดท้าย — ผู้เรียก (startCase ใน ui-bulk.js) ต้องเช็ค
   // มาก่อนแล้วว่าอยู่หน้าตาราง และไม่มีงานสแกน/ตั้งระดับอื่นวิ่งอยู่
-  async function run(name) {
+  // again = รอบที่ทำใหม่ให้เอง (ดูข้างล่าง)
+  async function run(name, again) {
     stopping = false;
-    setState({ name, status: "running", note: "🔎 กำลังค้นหา..." });
+    wasHidden = document.hidden;
+    setState({ name, status: "running", note: again ? "🔁 รอบก่อนไม่สำเร็จ กำลังทำใหม่..." : "🔎 กำลังค้นหา..." });
 
     let result; // ว่าง = ผู้ใช้สั่งหยุดก่อนได้ผล
     try {
+      if (again) { // หน้าเพิ่งโหลดใหม่ ช่องค้นหายังไม่มา
+        await ODOL.dom.waitFor(ODOL.search.findSearchInput, { timeout: 12000, errorMessage: "ไม่พบช่องค้นหา" });
+      }
       result = await work(name);
     } catch (e) {
       if (!stopping) result = error("❌ " + e.message);
+    }
+
+    // BO บางส่วนอาจไม่ยอมทำงานตอนแท็บถูกซ่อน — รอผู้ใช้กลับมาแล้วทำใหม่ทั้งเคสให้เอง 1 รอบ (ทำซ้ำได้
+    // เพราะทุกขั้นอ่านค่าสดก่อนแก้) บนหน้าที่โหลดใหม่ ฟอร์มที่เปิดค้างจะได้ไม่ปนกับรอบใหม่
+    // ยกเว้นระดับเปลี่ยนไปแล้วแต่ไม่สำเร็จ: รอบใหม่จะนึกว่านั่นคือระดับเดิมแล้วบอกว่าเรียบร้อย
+    const redo = wasHidden && !again && !stopping && result.status === "error" && result !== BUSY;
+    if (redo && !ODOL.bulk.failedAfterChange()) {
+      setState({ note: "⏸ ทำตอนแท็บนี้ถูกซ่อนไม่สำเร็จ — กลับมาที่หน้านี้แล้วจะทำใหม่ให้เอง" });
+      while (document.hidden) {
+        await new Promise((r) => document.addEventListener("visibilitychange", r, { once: true }));
+      }
+      ODOL.nav.goToMainListPage("case", { name, again: true });
+      return state; // ยังนับว่าทำอยู่จนหน้าโหลดใหม่ ช่องใส่ชื่อจึงยังล็อก
     }
 
     if (stopping) {
@@ -52,15 +72,9 @@
     setState({ note: "⏳ กำลังหยุด... (รอจบขั้นตอนปัจจุบัน)" });
   }
 
-  // สลับไปแท็บอื่นกลางเคส งานจะพักเอง (ดู namespace.js) — กลับมาต้องเห็นว่าทำไมยังไม่เสร็จ
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && isActive() && !stopping) {
-      setState({ note: "⏸ พักไว้ตอนแท็บนี้ถูกซ่อน — กำลังทำต่อ..." });
-    }
-  });
-
   const done = (note) => ({ status: "done", note: note + " — ใส่ชื่อถัดไปได้เลย" });
   const error = (note) => ({ status: "error", note });
+  const BUSY = error("⚠️ ลูกค้านี้กำลังทำอยู่ในอีกแท็บ — ไม่ทำซ้ำ");
 
   // พากลับหน้าตารางถ้ายังค้างหน้าผู้เล่น — กลับไม่สำเร็จไม่กระทบผลของเคสนี้ และเคส
   // ถัดไปที่เริ่มจากหน้าอื่นจะถูกพาไปหน้าตารางเองอยู่แล้ว
@@ -91,15 +105,14 @@
     const { rows, directPlayer } = await ODOL.search.searchFor(name);
     if (stopping) return;
 
-    const busy = error("⚠️ ลูกค้านี้กำลังทำอยู่ในอีกแท็บ — ไม่ทำซ้ำ");
     if (directPlayer) {
       return withAccounts([ODOL.snapshot.usernameFromUrl()], () => workSingle(name), async () => {
         await closeSingle();
-        return busy;
+        return BUSY;
       });
     }
     if (rows.length === 0) return { status: "notfound", note: "⚠️ ไม่พบลูกค้า" };
-    return withAccounts([...new Set(rows)], () => workGroup(rows), () => busy);
+    return withAccounts([...new Set(rows)], () => workGroup(rows), () => BUSY);
   }
 
   // ยูสเดียว: BO เด้งตรงไปหน้าผู้เล่น /20106 โดยไม่แสดงตาราง — ตั้งระดับบนหน้าที่

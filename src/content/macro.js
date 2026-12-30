@@ -50,8 +50,8 @@
   }
 
   async function waitForNoModal(timeout = 8000) {
-    const deadline = ODOL.now() + timeout;
-    while (ODOL.now() < deadline) {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
       const anyModal = getVisibleModal();
       const anyConfirm = Array.from(document.querySelectorAll(".ant-modal-confirm")).some(
         ODOL.dom.isVisible
@@ -67,6 +67,15 @@
       modal.querySelector(`#${CSS.escape(id)}`) || ODOL.dom.findVisibleById(id);
     if (!input) throw new Error(`ไม่พบช่อง "เลือกป้าย" (id=${id})`);
 
+    // Enter ได้ตัวที่ไฮไลต์อยู่ — เห็นว่าเป็นตัวอื่น (BO ยังกรองรายการไม่เสร็จ หรือเมาส์ชี้ตัวอื่นอยู่) ให้รอ
+    // ไม่กด ไม่งั้นลูกค้าได้ระดับผิด · มองไม่เห็นตัวไฮไลต์เลย = ไม่มีอะไรให้เทียบ กดตามเดิม
+    const [want] = optionMatch.match(/\[[^\]]+\]/) || [optionMatch];
+    const wrongOption = () => {
+      const active = [...document.querySelectorAll(".ant-select-item-option-active")].filter(ODOL.dom.isVisible);
+      return active.length > 0 && !active.some((o) => o.textContent.toLowerCase().includes(want.toLowerCase()));
+    };
+    const deadline = Date.now() + 5000;
+
     // ผู้ใช้คลิกไปแท็บ/หน้าต่างอื่นระหว่างรอ = ช่องเสีย focus แล้ว antd ปิดรายการและล้างคำที่
     // พิมพ์ กด Enter ตอนนั้นจะไม่ได้เลือกอะไรเลย — ให้พิมพ์ใหม่ (ดู blur ด้วยเพราะ antd ล้างคำช้ากว่า)
     // สลับแท็บถี่ ๆ โดนหลายครั้งติดกันได้ — ไม่ติดเลยก็ไม่กด Enter เพราะจะได้ตัวแรกของรายการแทน
@@ -79,7 +88,8 @@
       await ODOL.sleep(100);
       ODOL.dom.setInputValue(input, optionMatch);
       await ODOL.sleep(500); // รอ dropdown กรองรายการตามคำที่พิมพ์ก่อนกด Enter
-      if (!lostFocus && input.value === optionMatch) return ODOL.dom.pressEnter(input);
+      while (wrongOption() && !lostFocus && Date.now() < deadline) await ODOL.sleep(100);
+      if (!lostFocus && input.value === optionMatch && !wrongOption()) return ODOL.dom.pressEnter(input);
     }
   }
 
@@ -129,8 +139,8 @@
 
   // หน้าต่างยืนยันชั้นที่สองเป็น modal คนละตัวกับฟอร์ม — ต้องข้ามตัวฟอร์มเดิมไป
   async function clickFollowupConfirm(excludeModal, timeout = 5000) {
-    const deadline = ODOL.now() + timeout;
-    while (ODOL.now() < deadline) {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
       const roots = Array.from(document.querySelectorAll(".ant-modal-confirm, .ant-modal"));
       for (const root of roots) {
         if (root === excludeModal || !ODOL.dom.isVisible(root)) continue;
@@ -190,8 +200,8 @@
   // เป็น (แปลว่าการแก้ไม่เกิดผลจริง ต้องรายงานตรง ๆ) — ไม่สนตัวพิมพ์เล็ก/ใหญ่ เพราะ
   // ช่องค้นของ antd ก็ไม่สน
   async function waitFieldState(fieldInputId, match, shouldHave, timeout) {
-    const deadline = ODOL.now() + timeout;
-    while (ODOL.now() < deadline) {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
       const text = currentFieldText(fieldInputId);
       const has = text !== null && text.toLowerCase().includes(match.toLowerCase());
       if (text !== null && has === shouldHave) return true;
@@ -228,10 +238,10 @@
   // หลังปิดฟอร์มระดับ หน้าอาจ re-render ช่องป้ายอยู่ — รอจนอ่านค่าเดิมได้ติดกัน
   // 2 ครั้งค่อยเชื่อ ไม่งั้นอาจอ่านเจอจังหวะช่องว่างชั่วคราวแล้วตัดสินใจผิดทาง
   async function readStableOperationLabelText(timeout = 5000) {
-    const deadline = ODOL.now() + timeout;
+    const deadline = Date.now() + timeout;
     let last = null;
     let value = currentFieldText(cfg().operationLabelInputId);
-    while (ODOL.now() < deadline) {
+    while (Date.now() < deadline) {
       if (value !== null && value === last) return value;
       last = value;
       await ODOL.sleep(250);

@@ -72,8 +72,8 @@
   // คืน "spinner" | "changed" | "player" | "none" (player = BO เด้งตรงไปหน้า
   // ผู้เล่น /20106 เลยเพราะลูกค้ามียูสเดียว, none = อาจโหลดเสร็จเร็วมาก หรือคลิกไม่ติด)
   async function waitForEvidence(beforeFingerprint, timeout) {
-    const deadline = ODOL.now() + timeout;
-    while (ODOL.now() < deadline) {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
       if (ODOL.snapshot.isOnPlayerPage()) return "player";
       if (isTableLoading()) return "spinner";
       if (ODOL.customerTable.getFingerprint() !== beforeFingerprint) return "changed";

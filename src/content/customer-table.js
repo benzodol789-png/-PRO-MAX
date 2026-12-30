@@ -50,9 +50,9 @@
   // รอให้ตารางมีแถว แล้วค่อยเรียก cb (เรียก cb เสมอแม้ timeout เพื่อให้ผู้เรียก
   // ได้แสดง error ของตัวเองแทนที่จะเงียบหาย)
   function waitForTable(cb, timeout = 12000) {
-    const deadline = ODOL.now() + timeout;
+    const deadline = Date.now() + timeout;
     (function check() {
-      if (getLinks().length > 0 || ODOL.now() > deadline) {
+      if (getLinks().length > 0 || Date.now() > deadline) {
         cb();
         return;
       }

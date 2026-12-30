@@ -204,8 +204,8 @@
 
   // ===== ทำทีละเคส =====
 
-  // ทางเข้าเดียวของทั้งปุ่ม ▶️/Enter และงานที่ฝากข้ามหน้ามา
-  async function startCase(name) {
+  // ทางเข้าเดียวของทั้งปุ่ม ▶️/Enter และงานที่ฝากข้ามหน้ามา (again = ดู queue.js)
+  async function startCase(name, again) {
     if (!name || ODOL.queue.isActive()) return;
     if (!ODOL.customerTable.isOnMainListPage()) {
       ODOL.nav.goToMainListPage("case", { name });
@@ -217,7 +217,7 @@
     caseName = name;
     toggle(true); // สั่งจาก sidebar ก็ต้องเห็นผลรายยูส ซึ่งอยู่ในหน้าต่างนี้ที่เดียว
 
-    const { status } = await ODOL.queue.run(name);
+    const { status } = await ODOL.queue.run(name, again);
     // สำเร็จ = เคลียร์ช่องรอชื่อถัดไป / ไม่สำเร็จ = คงชื่อไว้ให้แก้คำผิดหรือกดซ้ำได้เลย
     if (status === "done") fillCaseInputs("");
   }
@@ -512,6 +512,11 @@
     render();
   }
 
+  // มีบัญชีที่ตั้งไม่สำเร็จ ทั้งที่ระดับบนหน้าไม่ใช่ตัวเดิมแล้วไหม (เช่นได้ระดับผิดตัว)
+  function failedAfterChange() {
+    return plan.some((p) => p.macroFailed && p.afterLevel !== undefined && p.afterLevel !== p.beforeLevel);
+  }
+
   // สั่งให้ loop สแกน/รันที่ค้างอยู่หลุดเองที่ checkpoint ถัดไป (ใช้ตอนกดหยุดเคส)
   function stopCurrent() {
     runToken++;
@@ -537,14 +542,16 @@
     toggle(true);
     if (pending.action !== "case" || !pending.state) return;
 
-    const { name } = pending.state;
+    const { name, again } = pending.state;
+    // ไม่รอตาราง: ช่องใส่ชื่อต้องล็อกทันที ถ้าผู้ใช้สั่งเคสอื่นก่อน เคสที่พลาดจะหายไปเงียบ ๆ
+    if (again) return startCase(name, again);
     fillCaseInputs(name);
     nameEdited = false;
 
     // ระหว่างรอ ผู้ใช้อาจสั่งเคสอื่นไปแล้ว หรือ BO เด้งไปหน้าล็อกอิน (ถ้าไม่เลิกจะพากลับมาวนไม่จบ)
     const myToken = runToken;
     ODOL.customerTable.waitForTable(() => {
-      if (runToken === myToken && ODOL.customerTable.isOnMainListPage() && !nameEdited) startCase(name);
+      if (runToken === myToken && ODOL.customerTable.isOnMainListPage() && !nameEdited) startCase(name, again);
     });
   }
 
@@ -557,6 +564,7 @@
     runOnce,
     runSingleHere,
     finishGroup,
+    failedAfterChange,
     stopCurrent,
     resumePendingAction,
     render,

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "ตั้งระดับ PRO MAX V 1.0.0",
-  "version": "1.0.0",
+  "name": "ตั้งระดับ PRO MAX V 1.0.1",
+  "version": "1.0.1",
   "description": "แก้ไขระดับสมาชิกอัตโนมัติ",
   "permissions": [
     "storage"
@@ -72,6 +72,30 @@
       ],
       "run_at": "document_idle",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "*://www.pg321731407.com/*",
+        "*://www.xm67832522.com/*",
+        "*://www.ee82958293.com/*",
+        "*://www.ht32980433.com/*",
+        "*://www.ab10239833.com/*",
+        "*://www.7p472906759.com/*",
+        "*://www.th39046578.com/*",
+        "*://www.vg98780994.com/*",
+        "*://pg570563496.com/*",
+        "*://www.x7194720538.com/*",
+        "*://www.io12732483.com/*",
+        "*://www.pg78901874.com/*",
+        "*://www.pg789328341.com/*",
+        "*://www.ak32084992.com/*",
+        "*://www.hk02452923.com/*"
+      ],
+      "js": [
+        "src/page/hidden-clock.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "action": {

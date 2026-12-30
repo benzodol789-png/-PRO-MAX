@@ -75,15 +75,15 @@
   // ระดับกับยอดฝาก มีเวลาตามมาอีกช่วงสั้น ๆ
   async function getWhenLoaded({ timeout = 8000, levelGrace = 1200, settle = 500 } = {}) {
     const user = usernameFromUrl();
-    const deadline = ODOL.now() + timeout;
+    const deadline = Date.now() + timeout;
     let snap = get();
 
-    while (!hasRegTime(snap) && ODOL.now() < deadline) {
+    while (!hasRegTime(snap) && Date.now() < deadline) {
       await ODOL.sleep(200);
       snap = get();
     }
 
-    if ((!snap.levelText || !snap.raw.deposit) && ODOL.now() < deadline) {
+    if ((!snap.levelText || !snap.raw.deposit) && Date.now() < deadline) {
       await ODOL.sleep(levelGrace);
       snap = get();
     }

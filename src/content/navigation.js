@@ -46,13 +46,13 @@
   // เราอ่านไปเจอสถานะชั่วคราว
   function waitUntilStable(isReady, { timeout, errorMessage, interval = 250 }) {
     return new Promise((resolve, reject) => {
-      const deadline = ODOL.now() + timeout;
+      const deadline = Date.now() + timeout;
       let stableCount = 0;
 
       (function check() {
         stableCount = isReady() ? stableCount + 1 : 0;
         if (stableCount >= 2) return resolve();
-        if (ODOL.now() > deadline) return reject(new Error(errorMessage));
+        if (Date.now() > deadline) return reject(new Error(errorMessage));
         ODOL.sleep(interval).then(check);
       })();
     });
@@ -66,9 +66,9 @@
   }
 
   async function openCustomerByName(name, timeout = 15000) {
-    const findDeadline = ODOL.now() + 5000;
+    const findDeadline = Date.now() + 5000;
     let target = ODOL.customerTable.findLinkByName(name);
-    while (!target && ODOL.now() < findDeadline) {
+    while (!target && Date.now() < findDeadline) {
       await ODOL.sleep(200);
       target = ODOL.customerTable.findLinkByName(name);
     }
