@@ -1,0 +1,80 @@
+{
+  "manifest_version": 3,
+  "name": "ตั้งระดับ PRO MAX V 1.0.0",
+  "version": "1.0.0",
+  "description": "แก้ไขระดับสมาชิกอัตโนมัติ",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "options_page": "src/options/options.html",
+  "host_permissions": [
+    "*://*.pg321731407.com/*",
+    "*://*.xm67832522.com/*",
+    "*://*.ee82958293.com/*",
+    "*://*.ht32980433.com/*",
+    "*://*.ab10239833.com/*",
+    "*://*.7p472906759.com/*",
+    "*://*.th39046578.com/*",
+    "*://*.vg98780994.com/*",
+    "*://*.pg570563496.com/*",
+    "*://*.x7194720538.com/*",
+    "*://*.io12732483.com/*",
+    "*://*.pg78901874.com/*",
+    "*://*.pg789328341.com/*",
+    "*://*.ak32084992.com/*",
+    "*://*.hk02452923.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.pg321731407.com/*",
+        "*://www.xm67832522.com/*",
+        "*://www.ee82958293.com/*",
+        "*://www.ht32980433.com/*",
+        "*://www.ab10239833.com/*",
+        "*://www.7p472906759.com/*",
+        "*://www.th39046578.com/*",
+        "*://www.vg98780994.com/*",
+        "*://pg570563496.com/*",
+        "*://www.x7194720538.com/*",
+        "*://www.io12732483.com/*",
+        "*://www.pg78901874.com/*",
+        "*://www.pg789328341.com/*",
+        "*://www.ak32084992.com/*",
+        "*://www.hk02452923.com/*"
+      ],
+      "js": [
+        "src/core/defaults.js",
+        "src/core/namespace.js",
+        "src/core/parse.js",
+        "src/core/ranking.js",
+        "src/core/plan-format.js",
+        "src/content/config.js",
+        "src/content/dom.js",
+        "src/content/customer-table.js",
+        "src/content/snapshot.js",
+        "src/content/macro.js",
+        "src/content/navigation.js",
+        "src/content/search.js",
+        "src/content/queue.js",
+        "src/content/accounts.js",
+        "src/content/ui-sidebar.js",
+        "src/content/ui-bulk.js",
+        "src/content/update-notice.js",
+        "src/content/main.js"
+      ],
+      "css": [
+        "src/styles/sidebar.css",
+        "src/styles/bulk.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html"
+  }
+}

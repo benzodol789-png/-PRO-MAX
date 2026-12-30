@@ -1,0 +1,152 @@
+/* ===== กล่องเล็กมุมขวาล่าง "ตั้งระดับอัตโนมัติ" (คู่กับ ui-bulk.js) ===== */
+
+.tp-bulk-panel {
+  position: fixed;
+  bottom: 8px;
+  right: 8px;
+  width: clamp(160px, 24vw, 260px);
+  max-height: 45vh;
+  box-sizing: border-box;
+  background: #10233a;
+  border: 1px solid #534ab7;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000001;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.tp-bulk-header {
+  display: flex;
+  justify-content: space-between;
+  color: #eeedfe;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tp-bulk-header .tp-bulk-close-btn { cursor: pointer; color: #ff7875; }
+
+.tp-bulk-update {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #ffd666;
+  font-size: 11px;
+}
+.tp-bulk-update .tp-bulk-btn { flex: none; }
+
+.tp-bulk-btn {
+  flex: 1;
+  background: transparent;
+  color: #afa9ec;
+  border: 1px solid #534ab7;
+  border-radius: 5px;
+  padding: 6px 0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tp-bulk-btn:hover:not(:disabled) { background: #534ab7; color: #eeedfe; }
+.tp-bulk-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* รายการยาวเลื่อนในกรอบตัวเอง กล่องจึงไม่สูงเกิน max-height */
+.tp-bulk-list {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tp-bulk-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: none;
+  overflow-wrap: anywhere;
+  background: #1a1650;
+  border: 1px solid #3a3480;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+.tp-bulk-name { color: #eeedfe; font-weight: 700; }
+.tp-bulk-target { color: #afa9ec; }
+
+/* จำนวนครั้งฝาก — เป็นรายละเอียดรอง จึงหรี่สีและย่อขนาดลง */
+.tp-bulk-facts {
+  color: #8a84c9;
+  font-size: 10px;
+}
+
+/* ระดับภายในยาวเกินความกว้าง panel — ตัดด้วย ellipsis แล้วดูเต็มได้จาก tooltip */
+.tp-bulk-level {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+.tp-bulk-level-before { color: #8a84c9; }
+.tp-bulk-level-after { color: #69b1ff; }
+.tp-bulk-level-unchanged { color: #e0b84d; }
+
+.tp-bulk-status { color: #4ade80; }
+.tp-bulk-status-error { color: #f87171; }
+
+/* ===== ทำทีละเคส (ใช้ทั้งในหน้าต่างนี้และใน sidebar ซ้าย) ===== */
+
+.tp-bulk-case {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid #3a3480;
+  border-radius: 6px;
+  padding: 6px;
+}
+
+.tp-bulk-case[hidden] { display: none; }
+
+/* ใน sidebar ซ้าย: ปุ่มหยุดมีเฉพาะในหน้าต่าง (เปิด
+   เองทุกครั้งที่เริ่มเคส) เพราะฟอร์มของ BO บัง sidebar อยู่เกือบครึ่งเวลา กดตรงนี้จะไปปิดฟอร์มนั้นแทน */
+.tp-panel .tp-bulk-case { flex: none; margin-bottom: 8px; }
+.tp-panel .tp-bulk-case-stop-btn { display: none; }
+
+.tp-bulk-case-head {
+  color: #eeedfe;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ช่องชื่อเต็มบรรทัด ปุ่มอยู่บรรทัดถัดไป */
+.tp-bulk-case-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.tp-bulk-case-row .tp-bulk-btn { flex: 1 0 auto; padding: 4px 2px; }
+
+.tp-bulk-case-input {
+  flex: 1 1 100%;
+  min-width: 0;
+  background: #0b1a2e;
+  color: #eeedfe;
+  border: 1px solid #3a3480;
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 5px;
+}
+.tp-bulk-case-input:disabled { opacity: 0.5; }
+
+.tp-bulk-case-status { color: #afa9ec; font-size: 11px; overflow-wrap: anywhere; }
+.tp-bulk-case-status-done { color: #4ade80; }
+.tp-bulk-case-status-error,
+.tp-bulk-case-status-notfound { color: #f87171; }
+
+.tp-bulk-group-label {
+  color: #69b1ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* หน้าต่าง Chrome แคบมาก (วางหลายหน้าต่างเรียงกัน) — ลดขอบ */
+@media (max-width: 700px) {
+  .tp-bulk-panel { padding: 6px; gap: 6px; }
+}

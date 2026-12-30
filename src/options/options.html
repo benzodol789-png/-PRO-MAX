@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>ตั้งค่า - ตั้งระดับ PRO MAX V 1.0.0</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>⚙️ ตั้งค่า - ตั้งระดับ PRO MAX V 1.0.0</h1>
+    <p class="sub">ปุ่มลัดตั้งระดับอยู่ใน accordion ของ sidebar ซ้าย (กด ▸ ข้างชื่อบัญชีเพื่อเปิด) — บันทึกแล้วรีเฟรชหน้าเว็บที่ใช้งานอยู่</p>
+
+    <div class="card">
+      <h2>Element id ในหน้า BO</h2>
+      <div class="field-row">
+        <div>
+          <label for="levelDisplayInputId">id ช่องแสดงระดับ (มีปุ่มดินสอ)</label>
+          <input type="text" id="levelDisplayInputId" placeholder="paymentLabel" />
+        </div>
+        <div>
+          <label for="operationLabelInputId">id ช่องแสดงป้ายกำกับการทำงาน (มีปุ่มดินสอ)</label>
+          <input type="text" id="operationLabelInputId" placeholder="operationLabels" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="levelSelectInputId">id ช่องค้นหา "เลือกป้าย" ในหน้าต่าง (ใช้ร่วมกันทั้งสองฟอร์ม)</label>
+          <input type="text" id="levelSelectInputId" placeholder="selectedLabels" />
+        </div>
+        <div>
+          <label for="remarkInputId">id ช่องหมายเหตุในหน้าต่าง (ใช้ร่วมกันทั้งสองฟอร์ม)</label>
+          <input type="text" id="remarkInputId" placeholder="remark" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="confirmButtonText">ข้อความปุ่มยืนยัน</label>
+          <input type="text" id="confirmButtonText" placeholder="ตกลง" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="searchInputId">id ช่องค้นหาชื่อลูกค้าในหน้าตาราง (ใช้ตอนทำทีละเคส)</label>
+          <input type="text" id="searchInputId" placeholder="inputCustomer" />
+        </div>
+        <div>
+          <label for="searchButtonText">ข้อความปุ่มค้นหา</label>
+          <input type="text" id="searchButtonText" placeholder="ค้นหา" />
+        </div>
+      </div>
+      <p class="hint">
+        ระบบค้นหา element จาก id จริงในหน้า BO (เสถียรกว่าใช้ข้อความ) — ถ้า BO เปลี่ยน id ในอนาคต แก้ที่นี่ได้โดยไม่ต้องแก้โค้ด
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>ปุ่มลัดระดับ</h2>
+      <div class="btn-row-header">
+        <div>ป้ายปุ่ม</div>
+        <div>ค่าที่ตั้งใน "ระดับภายใน"</div>
+        <div>ค่าที่ตั้งใน "ป้ายกำกับการทำงาน" (เว้นว่างได้ ถ้าปุ่มนี้ไม่ต้องตั้ง)</div>
+        <div></div>
+      </div>
+      <div id="buttonRows"></div>
+      <button id="addRowBtn" type="button">+ เพิ่มปุ่ม</button>
+      <p class="hint">
+        ⚠️ "ป้ายปุ่ม" ของ 4 ปุ่มแรกถูกใช้จับคู่กับกติกาการตั้งระดับอัตโนมัติใน src/core/ranking.js
+        (เริ่มต้น / หลายยูส / เก็งกำไร / สล็อต/ปลา/ไพ่หลายยูส) — ถ้าเปลี่ยนชื่อป้าย ระบบอัตโนมัติจะหาปุ่มไม่เจอและข้ามบัญชีนั้นไป
+      </p>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="saveBtn" type="button">💾 บันทึก</button>
+      <button class="secondary" id="resetBtn" type="button">↺ คืนค่าเริ่มต้น</button>
+      <span id="savedMsg">✅ บันทึกแล้ว</span>
+    </div>
+  </div>
+
+  <script src="../core/defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
