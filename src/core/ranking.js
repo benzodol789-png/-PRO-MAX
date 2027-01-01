@@ -12,17 +12,16 @@
 //   กฎแรกสุด: บัญชีที่ระดับปัจจุบัน "อยู่นอกกลุ่มที่แก้ไขได้" (ดู MODIFIABLE_TAGS)
 //   นับรวมในอันดับตามปกติ (กินตำแหน่ง) แต่ห้ามแตะทั้งระดับและป้ายกำกับ
 //
-//   กฎเก็งกำไรมาก่อนกฎอื่น: อันดับ 3 ขึ้นไป + ฝาก < 2 ครั้ง → [KGI] ชั้นเก็งกำไร
+//   กฎเก็งกำไรมาก่อนกฎอื่น: อันดับ 3 ขึ้นไป → [KGI] ชั้นเก็งกำไร ไม่ว่าฝากกี่ครั้ง
 //   ใช้กับทุกบัญชี รวมบัญชีกลุ่ม SFP ด้วย (ยกเว้นตัวแรกของกลุ่ม SFP ที่ไม่แก้ไข)
 //   และ [KGI] ต้องตั้ง "ป้ายกำกับการทำงาน" เป็นเก็งกำไรควบคู่กันเสมอ
 //
 //   ที่เหลือ — บัญชีกลุ่ม SFP (ระดับปัจจุบันเป็น [SFP] หรือ [LUS-SFP]):
 //     ตัวแรกตามอันดับรวม  → ไม่แก้ไข (ถือว่าเทียบเท่า [LT])
-//     ตัวที่ 2 เป็นต้นไป   → [LUS-SFP]
+//     ตัวถัดไปที่อยู่อันดับ 2 → [LUS-SFP]
 //   ที่เหลือ — บัญชีทั่วไป:
 //     อันดับ 1        → [LT] ค่าเริ่มต้น
-//     อันดับ 2        → [LUS] หลายยูสเซอร์  (เสมอ ไม่ดูจำนวนครั้งฝาก)
-//     อันดับ 3 ขึ้นไป → [LUS] หลายยูสเซอร์  (ที่ไม่เข้ากฎเก็งกำไร คือฝาก ≥ 2 ครั้ง)
+//     อันดับ 2        → [LUS] หลายยูสเซอร์
 (function () {
   "use strict";
 
@@ -65,10 +64,8 @@
     lusSfp: "สล็อต/ปลา/ไพ่หลายยูส", // [LUS-SFP] สล็อต/ปลา/ไพ่หลายยูส
   };
 
-  // กฎเก็งกำไร: ตั้งแต่อันดับนี้เป็นต้นไป ถ้าฝากน้อยกว่า KGI_DEPOSIT_THRESHOLD ครั้ง
-  // → [KGI]  (อันดับ 1 กับ 2 ไม่เข้ากฎนี้ไม่ว่าฝากกี่ครั้ง)
+  // กฎเก็งกำไร: ตั้งแต่อันดับนี้เป็นต้นไป → [KGI] ไม่ว่าฝากกี่ครั้ง
   const KGI_FROM_RANK = 3;
-  const KGI_DEPOSIT_THRESHOLD = 2;
 
   // [KGI] ต้องตั้ง "ป้ายกำกับการทำงาน" เป็นเก็งกำไรควบคู่กับระดับเสมอ — เป็นกฎ
   // ธุรกิจ ไม่ใช่ตัวเลือก ถ้า config ของผู้ใช้ลบค่านี้ทิ้ง เราเติมกลับให้ที่นี่
@@ -77,10 +74,6 @@
   function isSFP(account) {
     const level = account.levelText || "";
     return level.includes(SFP_GENERAL_TAG) || level.includes(SFP_MULTI_TAG);
-  }
-
-  function isArbitrage(pos, depositCount) {
-    return pos >= KGI_FROM_RANK && depositCount < KGI_DEPOSIT_THRESHOLD;
   }
 
   // snapshot ของบัญชีที่อ่านไม่สำเร็จจะมีแต่ { error } — เติมค่าให้ครบทุกช่อง
@@ -97,10 +90,9 @@
     };
   }
 
-  function labelForGeneralRank(pos, depositCount) {
-    if (isArbitrage(pos, depositCount)) return LABEL.kgi;
-    if (pos === 1) return LABEL.lt;
-    return LABEL.lus; // อันดับ 2 เสมอ และอันดับ 3+ ที่ฝาก ≥ 2 ครั้ง
+  function labelForGeneralRank(pos) {
+    if (pos >= KGI_FROM_RANK) return LABEL.kgi;
+    return pos === 1 ? LABEL.lt : LABEL.lus;
   }
 
   function compareRank(a, b) {
@@ -175,8 +167,8 @@
           };
         }
         // สมาชิกกลุ่ม SFP ที่เหลือโดนกฎเก็งกำไรเหมือนบัญชีทั่วไป — หลุดออกจาก
-        // ตระกูล SFP ไปเป็น [KGI] ได้ถ้าอันดับ 3 ขึ้นไปและฝาก < 2 ครั้ง
-        const targetLabel = isArbitrage(pos, account.depositCount) ? LABEL.kgi : LABEL.lusSfp;
+        // ตระกูล SFP ไปเป็น [KGI] ได้ถ้าอันดับ 3 ขึ้นไป
+        const targetLabel = pos >= KGI_FROM_RANK ? LABEL.kgi : LABEL.lusSfp;
         const def = findDef(targetLabel);
         return {
           ...facts,
@@ -188,7 +180,7 @@
         };
       }
 
-      const targetLabel = labelForGeneralRank(pos, account.depositCount);
+      const targetLabel = labelForGeneralRank(pos);
       const def = findDef(targetLabel);
       return { ...facts, name: account.name, rankLabel: "#" + pos, targetLabel, def, skip: !def };
     });
@@ -197,7 +189,6 @@
   ODOL.ranking = {
     buildPlan,
     isSFP,
-    isArbitrage,
     isModifiable,
     normalize,
     LABEL,
@@ -205,7 +196,6 @@
     SFP_GENERAL_TAG,
     SFP_MULTI_TAG,
     KGI_FROM_RANK,
-    KGI_DEPOSIT_THRESHOLD,
     KGI_OPERATION_LABEL,
   };
 })();

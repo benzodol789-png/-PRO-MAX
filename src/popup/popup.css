@@ -11,15 +11,6 @@ h3 { margin: 0 0 8px; font-size: 14px; color: #a5b4fc; }
 
 p { font-size: 12px; color: #94a3b8; margin: 0; line-height: 1.6; }
 
-.badge {
-  display: inline-block;
-  background: #6366f1;
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 11px;
-  margin-top: 10px;
-}
-
 #openOptions {
   display: block;
   width: 100%;
